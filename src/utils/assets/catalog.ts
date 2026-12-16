@@ -7,6 +7,7 @@ import vehicleIdData from '../../assets/dictionaries/vehicle-id.json';
 import seasonsData from '../../assets/seasons.json';
 import survivalTitlesData from '../../assets/survival-titles.json';
 import { PubgAssetError, PubgConfigurationError } from '../../errors';
+import type { MapId } from '../../types/assets/maps';
 import type { Platform, SeasonData } from '../../types/assets/seasons';
 import {
   buildAssetUrl,
@@ -27,6 +28,41 @@ import { createItemSearchIndex, type ItemSearchIndex, searchItems } from './sear
 export interface AssetCatalogConfig {
   /** Base URL used when generating asset image URLs. */
   assetBaseUrl?: string;
+}
+
+export interface MapImageOptions {
+  /** Defaults to the high-resolution image. */
+  resolution?: 'high' | 'low';
+  /** Include place names on the map. Defaults to true. */
+  labels?: boolean;
+}
+
+export interface MapDimensions {
+  widthPx: number;
+  heightPx: number;
+  /** Documented telemetry coordinate ranges in centimetres. */
+  widthCm: number;
+  heightCm: number;
+}
+
+// Image stems differ from both the API map IDs and the localized display names.
+const MAP_ASSETS = {
+  Baltic_Main: ['Erangel', 816000],
+  Erangel_Main: ['Erangel', 816000],
+  Chimera_Main: ['Paramo', 306000],
+  Desert_Main: ['Miramar', 816000],
+  DihorOtok_Main: ['Vikendi', 816000],
+  Heaven_Main: ['Haven', 102000],
+  Kiki_Main: ['Deston', 816000],
+  Range_Main: ['Camp_Jackal', 204000],
+  Savage_Main: ['Sanhok', 408000],
+  Summerland_Main: ['Karakin', 204000],
+  Tiger_Main: ['Taego', 816000],
+  Neon_Main: ['Rondo', 816000],
+} satisfies Record<MapId, [string, number]>;
+
+function mapAsset(mapId: string): [string, number] | undefined {
+  return Object.getOwnPropertyDescriptor(MAP_ASSETS, mapId)?.value;
 }
 
 export interface EnhancedItemInfo {
@@ -188,6 +224,29 @@ export class AssetCatalog {
 
   getMapName(mapId: string): string {
     return dictionaryName(MAP_NAMES, mapId) || humanizeMapId(mapId);
+  }
+
+  /** Build a map URL without fetching it. Unknown map IDs return null. */
+  getMapImageUrl(mapId: string, options: MapImageOptions = {}): string | null {
+    const asset = mapAsset(mapId);
+    if (!asset) return null;
+    const high = options.resolution !== 'low';
+    const base = this.config.assetBaseUrl.replace(/\/+$/, '');
+    // High-resolution images are Git LFS objects. Raw GitHub serves only their pointers.
+    const root =
+      high && base === DEFAULT_CONFIG.assetBaseUrl
+        ? 'https://media.githubusercontent.com/media/pubg/api-assets/master'
+        : base;
+    const suffix = options.labels === false ? '_No_Text' : '';
+    return `${root}/Assets/Maps/${asset[0]}_Main${suffix}_${high ? 'High' : 'Low'}_Res.png`;
+  }
+
+  /** Get image size and telemetry extents without fetching the image. */
+  getMapDimensions(mapId: string, options: MapImageOptions = {}): MapDimensions | null {
+    const asset = mapAsset(mapId);
+    if (!asset) return null;
+    const pixels = options.resolution === 'low' ? 819 : 8192;
+    return { widthPx: pixels, heightPx: pixels, widthCm: asset[1], heightCm: asset[1] };
   }
 
   getAllMaps(): Array<{ id: string; name: string }> {
