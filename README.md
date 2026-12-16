@@ -135,7 +135,7 @@ const allMaps = client.assets.getAllMaps();
 const mapName = client.assets.getMapName('Baltic_Main');
 const mapUrl = client.assets.getMapImageUrl('Baltic_Main', { labels: false });
 const dimensions = client.assets.getMapDimensions('Baltic_Main');
-// { widthPx: 8192, heightPx: 8192, widthCm: 816000, heightCm: 816000 }
+// { widthPx: 8192, heightPx: 8192, widthCm: 819200, heightCm: 819200 }
 
 // Season data by platform; Season Activity is read from the bundled dates at call time
 const pcSeasons = client.assets.getSeasonsByPlatform('PC');
@@ -156,8 +156,15 @@ const weaponIconUrl = assets.getWeaponAssetUrl('Item_Weapon_AK47_C', 'icon');
 Both map helpers run locally and return `null` for unknown IDs. Pass the same
 `MapImageOptions` to both methods. Images default to high resolution with labels.
 Use `{ resolution: 'low', labels: false }` for an unlabelled 819 × 819 preview.
-The centimetre fields describe the telemetry coordinate ranges with the origin
-at the top left. A custom `assetBaseUrl` should serve the original `Assets/Maps/`
+The centimetre fields describe the ground covered by the image, measured from
+the top left. Project a telemetry location with `x / widthCm * widthPx` and
+`y / heightCm * heightPx`. For resized images, use the rendered pixel dimensions.
+Both Erangel IDs use an 819,200 cm image extent. The [documented telemetry
+range](https://documentation.pubg.com/en/telemetry-objects.html) of 816,000 cm
+shifts markers on Erangel. Other maps retain their own scales regardless of
+image resolution.
+
+A custom `assetBaseUrl` should serve the original `Assets/Maps/`
 paths. The catalog generates URLs without downloading image data.
 
 ## Advanced Features

@@ -40,15 +40,17 @@ export interface MapImageOptions {
 export interface MapDimensions {
   widthPx: number;
   heightPx: number;
-  /** Documented telemetry coordinate ranges in centimetres. */
+  /** World extents for projecting telemetry onto the map image, in centimetres. */
   widthCm: number;
   heightCm: number;
 }
 
 // Image stems differ from both the API map IDs and the localized display names.
+// Erangel's image spans 8192 m, beyond the published 8160 m coordinate range.
+// Image resolution alone does not determine the ground scale on other maps.
 const MAP_ASSETS = {
-  Baltic_Main: ['Erangel', 816000],
-  Erangel_Main: ['Erangel', 816000],
+  Baltic_Main: ['Erangel', 819200],
+  Erangel_Main: ['Erangel', 819200],
   Chimera_Main: ['Paramo', 306000],
   Desert_Main: ['Miramar', 816000],
   DihorOtok_Main: ['Vikendi', 816000],
@@ -241,7 +243,7 @@ export class AssetCatalog {
     return `${root}/Assets/Maps/${asset[0]}_Main${suffix}_${high ? 'High' : 'Low'}_Res.png`;
   }
 
-  /** Get image size and telemetry extents without fetching the image. */
+  /** Get image size and projection extents without fetching the image. */
   getMapDimensions(mapId: string, options: MapImageOptions = {}): MapDimensions | null {
     const asset = mapAsset(mapId);
     if (!asset) return null;
