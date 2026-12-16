@@ -1,5 +1,11 @@
 # @j03fr0st/pubg-ts
 
+## 3.0.1
+
+### Patch Changes
+
+- 95a77b4: Correct map projection for both Erangel IDs at all resolutions. The images cover 819,200 cm per axis. Other maps retain their map-specific scales.
+
 ## 3.0.0
 
 ### Major Changes
