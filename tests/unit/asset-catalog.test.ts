@@ -212,8 +212,8 @@ describe('AssetCatalog', () => {
 
   describe('map images', () => {
     it.each([
-      ['Baltic_Main', 'Erangel', 816000],
-      ['Erangel_Main', 'Erangel', 816000],
+      ['Baltic_Main', 'Erangel', 819200],
+      ['Erangel_Main', 'Erangel', 819200],
       ['Desert_Main', 'Miramar', 816000],
       ['Tiger_Main', 'Taego', 816000],
       ['Kiki_Main', 'Deston', 816000],
@@ -244,6 +244,12 @@ describe('AssetCatalog', () => {
         widthCm: extent,
         heightCm: extent,
       });
+    });
+
+    it.each(['Baltic_Main', 'Erangel_Main'])('aligns %s with the Yasnaya building', (id) => {
+      const { widthCm, heightCm, widthPx, heightPx } = catalog.getMapDimensions(id)!;
+      expect((566400 / widthCm) * widthPx).toBe(5664);
+      expect((249728 / heightCm) * heightPx).toBeCloseTo(2497.28);
     });
 
     it('uses a configured mirror for both image variants', () => {
