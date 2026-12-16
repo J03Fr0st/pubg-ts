@@ -38,6 +38,8 @@ export type {
   EnhancedItemInfo,
   EnhancedSeasonInfo,
   EnhancedVehicleInfo,
+  MapDimensions,
+  MapImageOptions,
   SurvivalTitleInfo,
 } from './utils/assets/catalog';
 export { AssetCatalog } from './utils/assets/catalog';

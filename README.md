@@ -133,6 +133,9 @@ const vehicleInfo = client.assets.getVehicleInfo(vehicleId);
 // Map data with comprehensive coverage
 const allMaps = client.assets.getAllMaps();
 const mapName = client.assets.getMapName('Baltic_Main');
+const mapUrl = client.assets.getMapImageUrl('Baltic_Main', { labels: false });
+const dimensions = client.assets.getMapDimensions('Baltic_Main');
+// { widthPx: 8192, heightPx: 8192, widthCm: 816000, heightCm: 816000 }
 
 // Season data by platform; Season Activity is read from the bundled dates at call time
 const pcSeasons = client.assets.getSeasonsByPlatform('PC');
@@ -149,6 +152,13 @@ console.log(`Total items: ${stats.totalItems}`);
 const assets = new AssetCatalog({ assetBaseUrl: 'https://cdn.example.com/pubg' });
 const weaponIconUrl = assets.getWeaponAssetUrl('Item_Weapon_AK47_C', 'icon');
 ```
+
+Both map helpers run locally and return `null` for unknown IDs. Pass the same
+`MapImageOptions` to both methods. Images default to high resolution with labels.
+Use `{ resolution: 'low', labels: false }` for an unlabelled 819 × 819 preview.
+The centimetre fields describe the telemetry coordinate ranges with the origin
+at the top left. A custom `assetBaseUrl` should serve the original `Assets/Maps/`
+paths. The catalog generates URLs without downloading image data.
 
 ## Advanced Features
 

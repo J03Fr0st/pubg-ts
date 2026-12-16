@@ -210,6 +210,58 @@ describe('AssetCatalog', () => {
     });
   });
 
+  describe('map images', () => {
+    it.each([
+      ['Baltic_Main', 'Erangel', 816000],
+      ['Erangel_Main', 'Erangel', 816000],
+      ['Desert_Main', 'Miramar', 816000],
+      ['Tiger_Main', 'Taego', 816000],
+      ['Kiki_Main', 'Deston', 816000],
+      ['DihorOtok_Main', 'Vikendi', 816000],
+      ['Neon_Main', 'Rondo', 816000],
+      ['Savage_Main', 'Sanhok', 408000],
+      ['Chimera_Main', 'Paramo', 306000],
+      ['Range_Main', 'Camp_Jackal', 204000],
+      ['Summerland_Main', 'Karakin', 204000],
+      ['Heaven_Main', 'Haven', 102000],
+    ] as const)('resolves %s at both resolutions', (id, file, extent) => {
+      expect(catalog.getMapImageUrl(id)).toBe(
+        `https://media.githubusercontent.com/media/pubg/api-assets/master/Assets/Maps/${file}_Main_High_Res.png`
+      );
+      expect(catalog.getMapDimensions(id)).toEqual({
+        widthPx: 8192,
+        heightPx: 8192,
+        widthCm: extent,
+        heightCm: extent,
+      });
+      const preview = { resolution: 'low', labels: false } as const;
+      expect(catalog.getMapImageUrl(id, preview)).toBe(
+        `https://raw.githubusercontent.com/pubg/api-assets/master/Assets/Maps/${file}_Main_No_Text_Low_Res.png`
+      );
+      expect(catalog.getMapDimensions(id, preview)).toEqual({
+        widthPx: 819,
+        heightPx: 819,
+        widthCm: extent,
+        heightCm: extent,
+      });
+    });
+
+    it('uses a configured mirror for both image variants', () => {
+      const assets = new AssetCatalog({ assetBaseUrl: 'https://cdn.example.test/pubg/' });
+      expect(assets.getMapImageUrl('Baltic_Main', { labels: false })).toBe(
+        'https://cdn.example.test/pubg/Assets/Maps/Erangel_Main_No_Text_High_Res.png'
+      );
+      expect(assets.getMapImageUrl('Baltic_Main', { resolution: 'low' })).toBe(
+        'https://cdn.example.test/pubg/Assets/Maps/Erangel_Main_Low_Res.png'
+      );
+    });
+
+    it.each(['Unknown_Main', '__proto__', 'constructor', ''])('returns null for %s', (id) => {
+      expect(catalog.getMapImageUrl(id)).toBeNull();
+      expect(catalog.getMapDimensions(id)).toBeNull();
+    });
+  });
+
   describe('asset URLs and cache', () => {
     it('normalizes item and vehicle ids for asset URLs', () => {
       expect(catalog.getAssetUrl('weapons', 'Item_Weapon_AK47_C')).toBe(
